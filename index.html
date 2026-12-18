@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d20">
+  <title>Senin İçin — Yıldızların Altında</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #080d20;
+      --lavender: #d7ceff;
+      --muted: #aaa9c7;
+      --gold: #f4d8a0;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: #f5f2ff;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(52, 49, 104, .31), transparent 49%),
+        radial-gradient(ellipse at 12% 87%, rgba(47, 100, 121, .17), transparent 40%),
+        linear-gradient(145deg, #080d20 5%, #11132e 52%, #090f20 100%);
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      content: "";
+      border-radius: 50%;
+      filter: blur(1px);
+    }
+    body::before {
+      width: 42vw;
+      height: 42vw;
+      top: -25vw;
+      right: -9vw;
+      background: radial-gradient(circle, rgba(89, 84, 155, .12), transparent 70%);
+    }
+    body::after {
+      width: 38vw;
+      height: 38vw;
+      bottom: -27vw;
+      left: 18vw;
+      background: radial-gradient(circle, rgba(88, 132, 150, .1), transparent 70%);
+    }
+
+    #starfield {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .scene::before {
+      position: absolute;
+      z-index: 0;
+      inset: -18%;
+      content: "";
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(104, 85, 163, .17), transparent 34%),
+        radial-gradient(ellipse at 76% 65%, rgba(52, 126, 147, .14), transparent 35%);
+      filter: blur(28px);
+      animation: nebula-drift 36s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 27px clamp(22px, 5vw, 76px);
+      color: rgba(235, 231, 255, .76);
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(226, 216, 255, .3);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 16px;
+    }
+    .top-note { display: flex; align-items: center; gap: 9px; }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #b7d9d4;
+      box-shadow: 0 0 12px #9ed5d0;
+    }
+
+    .hero {
+      position: absolute;
+      z-index: 4;
+      top: 47%;
+      left: 50%;
+      width: min(620px, calc(100% - 38px));
+      text-align: center;
+      transform: translate(-50%, -50%);
+      transition: opacity .55s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 20px;
+      color: #c9c4e6;
+      font-size: 10px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before, .eyebrow::after {
+      width: 25px;
+      height: 1px;
+      content: "";
+      background: linear-gradient(90deg, transparent, rgba(244,216,160,.8));
+    }
+    .eyebrow::after { transform: rotate(180deg); }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(55px, 9.5vw, 104px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .96;
+      text-shadow: 0 5px 45px rgba(181, 166, 255, .16);
+    }
+    h1 span {
+      display: block;
+      color: #e4d7b6;
+      font-size: .48em;
+      font-style: italic;
+      letter-spacing: .01em;
+      line-height: 1.65;
+    }
+    .hero-copy {
+      margin: 15px 0 31px;
+      color: #c0bfd7;
+      font-family: var(--serif);
+      font-size: clamp(15px, 2vw, 18px);
+      font-style: italic;
+      letter-spacing: .015em;
+    }
+    .reveal-button {
+      position: relative;
+      display: inline-flex;
+      min-width: 190px;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 27px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 216, 160, .56);
+      border-radius: 999px;
+      color: #f7e8c9;
+      background: rgba(18, 22, 47, .58);
+      box-shadow: 0 0 30px rgba(185, 164, 255, .08), inset 0 0 20px rgba(255,255,255,.025);
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: background .25s, box-shadow .25s, transform .25s;
+      backdrop-filter: blur(8px);
+    }
+    .reveal-button:hover {
+      transform: translateY(-2px);
+      background: rgba(78, 70, 116, .42);
+      box-shadow: 0 0 35px rgba(219, 194, 255, .2);
+    }
+    .reveal-button:focus-visible, .close-button:focus-visible {
+      outline: 2px solid #f4d8a0;
+      outline-offset: 4px;
+    }
+    .button-sparkle { color: var(--gold); font-size: 16px; }
+    .hint {
+      margin: 17px 0 0;
+      color: rgba(199, 197, 222, .58);
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+
+    .planet {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .planet:active { cursor: grabbing; }
+    .planet:focus-visible { outline: 1px solid rgba(238, 224, 255, .75); outline-offset: 8px; }
+    .planet-art {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 50%;
+      transition: filter .25s, transform .3s;
+    }
+    .planet-art::before {
+      position: absolute;
+      z-index: 1;
+      inset: -15% 0;
+      content: "";
+      border-radius: 50%;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 13%,
+        var(--cloud-color, rgba(255,255,255,.16)) 15% 17%,
+        transparent 20% 31%
+      );
+      background-size: 100% 190%;
+      filter: blur(2px);
+      opacity: .7;
+      animation: planet-rotation 48s linear infinite;
+      pointer-events: none;
+    }
+    .planet-art::after {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      content: "";
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 29% 24%, rgba(255,255,255,.24), transparent 31%),
+        radial-gradient(ellipse at 74% 77%, rgba(3,8,31,.54), transparent 66%),
+        radial-gradient(circle, transparent 57%, rgba(4,8,28,.2) 100%);
+      pointer-events: none;
+    }
+    .planet:hover .planet-art { filter: brightness(1.13); transform: scale(1.035); }
+    .planet-name {
+      position: absolute;
+      top: calc(100% + 13px);
+      left: 50%;
+      color: rgba(231, 228, 249, .74);
+      font-family: var(--serif);
+      font-size: 12px;
+      letter-spacing: .17em;
+      text-shadow: 0 2px 9px #080d20;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .venus {
+      top: 20%;
+      left: 16%;
+      width: clamp(62px, 8vw, 94px);
+      height: clamp(62px, 8vw, 94px);
+    }
+    .venus .planet-art {
+      --cloud-color: rgba(255, 237, 199, .2);
+      background:
+        radial-gradient(ellipse at 31% 25%, rgba(255,246,211,.95) 0%, rgba(239,204,147,.86) 13%, transparent 33%),
+        repeating-linear-gradient(163deg, transparent 0 8px, rgba(179,111,75,.22) 9px 13px, transparent 17px 24px),
+        radial-gradient(circle at 38% 36%, #f5d6a0 0%, #c98d6a 48%, #704d71 82%, #292b53 100%);
+      box-shadow: inset -14px -9px 21px rgba(8,12,36,.58), 0 0 36px rgba(239,190,139,.24);
+    }
+    .mars {
+      top: 67%;
+      left: 24%;
+      width: clamp(50px, 6.3vw, 76px);
+      height: clamp(50px, 6.3vw, 76px);
+    }
+    .mars .planet-art {
+      --cloud-color: rgba(255, 205, 159, .25);
+      background:
+        radial-gradient(ellipse at 28% 22%, rgba(255,212,159,.8) 0 7%, transparent 25%),
+        radial-gradient(ellipse at 67% 72%, rgba(86,35,43,.62) 0 10%, transparent 33%),
+        repeating-linear-gradient(24deg, transparent 0 13px, rgba(116,51,46,.31) 15px 18px, transparent 21px 31px),
+        radial-gradient(circle at 37% 35%, #f2a375 0%, #bd5f55 49%, #6f3a5a 84%, #272a50 100%);
+      box-shadow: inset -13px -9px 18px rgba(8,12,36,.6), 0 0 30px rgba(235,121,107,.2);
+    }
+    .neptune {
+      top: 26%;
+      right: 16%;
+      width: clamp(70px, 9vw, 108px);
+      height: clamp(70px, 9vw, 108px);
+    }
+    .neptune .planet-art {
+      --cloud-color: rgba(191, 235, 255, .3);
+      background:
+        radial-gradient(ellipse at 30% 25%, rgba(196,238,255,.92) 0 4%, transparent 22%),
+        repeating-linear-gradient(172deg, transparent 0 12px, rgba(142,213,239,.28) 14px 17px, transparent 20px 29px),
+        radial-gradient(ellipse at 70% 66%, rgba(16,54,130,.72), transparent 36%),
+        radial-gradient(circle at 36% 34%, #84d9ed 0%, #327fc8 39%, #244a9a 69%, #182052 100%);
+      box-shadow: inset -15px -10px 24px rgba(7,11,40,.66), 0 0 45px rgba(69,159,236,.31);
+    }
+    .saturn {
+      top: 12%;
+      left: 47%;
+      width: clamp(58px, 7.3vw, 88px);
+      height: clamp(58px, 7.3vw, 88px);
+    }
+    .saturn::before {
+      position: absolute;
+      z-index: 0;
+      width: 158%;
+      height: 52%;
+      content: "";
+      border: 2px solid rgba(226, 205, 166, .66);
+      border-left-color: rgba(181, 170, 200, .48);
+      border-right-color: rgba(242, 219, 180, .78);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(226, 205, 166, .14), inset 0 0 8px rgba(226, 205, 166, .16);
+      transform: rotate(-23deg) rotateX(66deg);
+      pointer-events: none;
+    }
+    .saturn .planet-art {
+      --cloud-color: rgba(255, 233, 190, .21);
+      background:
+        radial-gradient(ellipse at 30% 24%, rgba(255,247,218,.9), transparent 26%),
+        repeating-linear-gradient(176deg, transparent 0 8px, rgba(173,125,94,.29) 10px 14px, transparent 17px 23px),
+        radial-gradient(circle at 38% 36%, #f2d5a5 0%, #c99972 48%, #786181 83%, #25294e 100%);
+      box-shadow: inset -13px -9px 20px rgba(8,12,36,.62), 0 0 33px rgba(231,195,145,.23);
+    }
+    .jupiter {
+      top: 70%;
+      right: 18%;
+      width: clamp(69px, 8.7vw, 104px);
+      height: clamp(69px, 8.7vw, 104px);
+    }
+    .jupiter .planet-art {
+      --cloud-color: rgba(255, 233, 198, .27);
+      background:
+        radial-gradient(ellipse at 69% 63%, #ad554f 0 5%, #d18a70 7%, transparent 12%),
+        radial-gradient(ellipse at 29% 24%, rgba(255,246,220,.92), transparent 25%),
+        repeating-linear-gradient(176deg, transparent 0 8px, rgba(146,77,65,.4) 9px 14px, rgba(246,205,158,.25) 16px 21px, transparent 24px 31px),
+        radial-gradient(circle at 38% 35%, #f5d6a5 0%, #ca9272 52%, #8d5f73 83%, #292b53 100%);
+      box-shadow: inset -15px -11px 22px rgba(8,12,36,.65), 0 0 39px rgba(228,170,135,.24);
+    }
+    .uranus {
+      top: 45%;
+      left: 7%;
+      width: clamp(44px, 5.3vw, 64px);
+      height: clamp(44px, 5.3vw, 64px);
+    }
+    .uranus .planet-art {
+      --cloud-color: rgba(195, 255, 246, .3);
+      background:
+        radial-gradient(ellipse at 30% 25%, rgba(228,255,251,.9), transparent 25%),
+        repeating-linear-gradient(178deg, transparent 0 12px, rgba(121,208,206,.3) 14px 17px, transparent 20px 29px),
+        radial-gradient(circle at 38% 35%, #b4f1e7 0%, #64bfce 47%, #3b76a7 82%, #242950 100%);
+      box-shadow: inset -11px -8px 17px rgba(8,12,36,.65), 0 0 28px rgba(114,222,228,.22);
+    }
+    .planet-halo {
+      position: absolute;
+      z-index: -1;
+      inset: -18%;
+      border: 1px solid rgba(204, 204, 255, .08);
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(199, 194, 255, .05);
+      pointer-events: none;
+    }
+    .planet.dragging { z-index: 8; }
+    .planet.dragging .planet-art { transform: scale(1.08); }
+
+    .shooting-star {
+      position: absolute;
+      z-index: 2;
+      top: 25%;
+      left: 68%;
+      width: 70px;
+      height: 1px;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(219,231,255,.9), transparent);
+      transform: rotate(-35deg);
+      filter: drop-shadow(0 0 4px #dce5ff);
+      pointer-events: none;
+      animation: shooting-star 15s ease-in-out 2s infinite;
+    }
+
+    .bouquet-view {
+      position: absolute;
+      z-index: 6;
+      inset: 0;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      padding: 75px 20px 30px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .65s ease, visibility .65s;
+      background: radial-gradient(ellipse at 50% 55%, rgba(9, 13, 30, .3), rgba(8, 13, 32, .04) 65%);
+    }
+    .bouquet-card {
+      width: min(520px, 100%);
+      max-height: 100%;
+      text-align: center;
+      transform: translateY(28px) scale(.97);
+      transition: transform .75s cubic-bezier(.2,.8,.2,1);
+    }
+    .bouquet-kicker {
+      margin: 0 0 8px;
+      color: #d4c8ed;
+      font-size: 10px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+    .bouquet-title {
+      margin: 0;
+      color: #f3e7d2;
+      font-family: var(--serif);
+      font-size: clamp(31px, 5vw, 46px);
+      font-weight: 400;
+      font-style: italic;
+    }
+    .bouquet-art {
+      display: block;
+      width: min(390px, 86vw);
+      max-height: min(47vh, 390px);
+      margin: 2px auto -3px;
+      overflow: visible;
+      filter: drop-shadow(0 15px 30px rgba(103, 167, 162, .12));
+      transform-origin: 50% 83%;
+      animation: bouquet-breathe 8s ease-in-out infinite;
+    }
+    .lily-sway {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: lily-sway 5.8s ease-in-out infinite alternate;
+    }
+    .bouquet-art > g:nth-of-type(5) .lily-sway { animation-delay: -1.7s; animation-duration: 6.7s; }
+    .bouquet-art > g:nth-of-type(6) .lily-sway { animation-delay: -3.1s; animation-duration: 5.2s; }
+    .bouquet-art > g:nth-of-type(7) .lily-sway { animation-delay: -2.4s; animation-duration: 7.1s; }
+    .bouquet-art > g:nth-of-type(8) .lily-sway { animation-delay: -.8s; animation-duration: 6.2s; }
+    .bouquet-stems, .bouquet-leaves {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: bouquet-sway 7s ease-in-out infinite alternate;
+    }
+    .bouquet-leaves { animation-delay: -2.6s; animation-duration: 8s; }
+    .bouquet-sparkles { animation: sparkle-glow 3.5s ease-in-out infinite alternate; }
+    .bouquet-message {
+      max-width: 390px;
+      margin: 0 auto 17px;
+      color: #c8c6df;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-style: italic;
+      line-height: 1.65;
+    }
+    .close-button {
+      padding: 9px 18px;
+      border: 1px solid rgba(226, 216, 255, .32);
+      border-radius: 30px;
+      color: rgba(238, 233, 255, .82);
+      background: rgba(15, 20, 45, .55);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: .1em;
+      cursor: pointer;
+    }
+
+    .scene.is-revealed .hero {
+      opacity: 0;
+      transform: translate(-50%, -47%) scale(.97);
+      pointer-events: none;
+    }
+    .scene.is-revealed .bouquet-view {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .scene.is-revealed .bouquet-card { transform: translateY(0) scale(1); }
+
+    .footer-note {
+      position: absolute;
+      z-index: 5;
+      right: 0;
+      bottom: 23px;
+      left: 0;
+      color: rgba(205, 202, 228, .42);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-align: center;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      .scene { min-height: 520px; }
+      .topbar { padding: 19px 19px; font-size: 9px; letter-spacing: .14em; }
+      .brand-mark { width: 27px; height: 27px; }
+      .top-note span:last-child { display: none; }
+      .hero { top: 48%; }
+      .hero-copy { max-width: 300px; margin-right: auto; margin-left: auto; line-height: 1.6; }
+      .venus { top: 20%; left: 9%; }
+      .neptune { top: 24%; right: 8%; }
+      .mars { top: 73%; left: 13%; }
+      .saturn { top: 14%; left: 44%; }
+      .jupiter { top: 77%; right: 8%; }
+      .uranus { top: 48%; left: 3%; }
+      .bouquet-view { padding-top: 55px; padding-bottom: 42px; }
+      .bouquet-art { max-height: 38vh; }
+      .bouquet-message { max-width: 310px; font-size: 15px; }
+      .footer-note { bottom: 14px; font-size: 8px; }
+    }
+    @keyframes nebula-drift {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to { transform: translate3d(2%, 1.5%, 0) scale(1.08); }
+    }
+    @keyframes planet-rotation {
+      from { background-position: 0 0; }
+      to { background-position: 0 190%; }
+    }
+    @keyframes shooting-star {
+      0%, 62% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-35deg); }
+      66% { opacity: .7; }
+      76% { opacity: 0; transform: translate3d(210px, -125px, 0) rotate(-35deg); }
+      100% { opacity: 0; transform: translate3d(210px, -125px, 0) rotate(-35deg); }
+    }
+    @keyframes bouquet-breathe {
+      0%, 100% { transform: translateY(3px) rotate(-.5deg); }
+      50% { transform: translateY(-5px) rotate(.6deg); }
+    }
+    @keyframes lily-sway {
+      from { transform: rotate(-2.2deg); }
+      to { transform: rotate(2.2deg); }
+    }
+    @keyframes bouquet-sway {
+      from { transform: rotate(-.8deg); }
+      to { transform: rotate(.8deg); }
+    }
+    @keyframes sparkle-glow {
+      from { opacity: .55; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <main class="scene" id="scene">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Küçük Bir Evren</span></div>
+      <div class="top-note"><span class="live-dot" aria-hidden="true"></span><span>Sana ayrılmış bir gökyüzü</span></div>
+    </header>
+
+    <div class="shooting-star" aria-hidden="true"></div>
+
+    <button class="planet venus" type="button" aria-label="Venüs gezegenini sürükle" title="Venüs — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">VENÜS</span>
+    </button>
+    <button class="planet mars" type="button" aria-label="Mars gezegenini sürükle" title="Mars — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">MARS</span>
+    </button>
+    <button class="planet neptune" type="button" aria-label="Neptün gezegenini sürükle" title="Neptün — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">NEPTÜN</span>
+    </button>
+    <button class="planet saturn" type="button" aria-label="Satürn gezegenini sürükle" title="Satürn — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">SATÜRN</span>
+    </button>
+    <button class="planet jupiter" type="button" aria-label="Jüpiter gezegenini sürükle" title="Jüpiter — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">JÜPİTER</span>
+    </button>
+    <button class="planet uranus" type="button" aria-label="Uranüs gezegenini sürükle" title="Uranüs — sürükleyerek taşı">
+      <span class="planet-art"><span class="planet-halo"></span></span><span class="planet-name">URANÜS</span>
+    </button>
+
+    <section class="hero" aria-labelledby="main-title">
+      <div class="eyebrow">Sonsuzluğun içinde</div>
+      <h1 id="main-title">Bir dilek tut<span>ve yıldızlara bak</span></h1>
+      <p class="hero-copy">Bu küçük evren, sadece senin için parlıyor.</p>
+      <button class="reveal-button" id="reveal-button" type="button">
+        <span class="button-sparkle" aria-hidden="true">✧</span>Senin için<span class="button-sparkle" aria-hidden="true">✧</span>
+      </button>
+      <p class="hint">Gezegenleri tut ve kendi gökyüzünü şekillendir</p>
+    </section>
+
+    <section class="bouquet-view" id="bouquet-view" aria-label="Senin için lilyum buketi" aria-hidden="true">
+      <div class="bouquet-card">
+        <p class="bouquet-kicker">Yıldızların arasından, sevgiyle</p>
+        <h2 class="bouquet-title">Senin için</h2>
+        <svg class="bouquet-art" viewBox="0 0 420 390" role="img" aria-labelledby="lily-title lily-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="lily-title">Bir buket beyaz lilyum</title>
+          <desc id="lily-desc">Yumuşak yıldız ışıklarıyla çevrili, kurdeleyle bağlanmış beş beyaz lilyum.</desc>
+          <defs>
+            <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fffdf4"/><stop offset=".48" stop-color="#f0e9f1"/><stop offset="1" stop-color="#c5c6e5"/>
+            </linearGradient>
+            <linearGradient id="petal-back" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f8f2f0"/><stop offset="1" stop-color="#b8c5dd"/>
+            </linearGradient>
+            <linearGradient id="stem" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a8c9b0"/><stop offset="1" stop-color="#527e7b"/>
+            </linearGradient>
+            <radialGradient id="bloom" cx=".35" cy=".27">
+              <stop offset="0" stop-color="#fffef7"/><stop offset=".72" stop-color="#f4edf1"/><stop offset="1" stop-color="#bdc3de"/>
+            </radialGradient>
+            <g id="lily">
+              <path d="M0 10 C-32 -2 -39 -37 -19 -65 C-10 -52 -5 -32 0 10Z" fill="url(#petal)" stroke="#eee9f2" stroke-width="1"/>
+              <path d="M0 10 C-22 -13 -18 -54 0 -76 C8 -53 9 -26 0 10Z" fill="url(#petal-back)" stroke="#eee9f2" stroke-width="1"/>
+              <path d="M0 10 C2 -24 22 -61 37 -66 C39 -36 25 -4 0 10Z" fill="url(#petal)" stroke="#eee9f2" stroke-width="1"/>
+              <path d="M-2 12 C-4 -18 3 -45 15 -55 C17 -27 10 -3 -2 12Z" fill="url(#bloom)" stroke="#f3edf1" stroke-width="1"/>
+              <path d="M-3 14 Q0 3 4 -12 M-3 13 Q-15 -1 -22 -21 M0 12 Q15 -1 26 -20" fill="none" stroke="#d7aabb" stroke-width="1.25" opacity=".8"/>
+              <g fill="#e2bb73">
+                <circle cx="-16" cy="-16" r="2"/><circle cx="18" cy="-15" r="2"/>
+                <circle cx="-4" cy="-22" r="2"/><circle cx="7" cy="-26" r="2"/>
+              </g>
+              <path d="M0 10 C0 1 1 -11 2 -24" fill="none" stroke="#a77c52" stroke-width="1.3"/>
+            </g>
+          </defs>
+          <g class="bouquet-sparkles" fill="#eee0b9" opacity=".85">
+            <path d="M57 73l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M354 66l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+            <circle cx="83" cy="145" r="2"/><circle cx="339" cy="135" r="2"/><circle cx="302" cy="42" r="1.7"/>
+          </g>
+          <g class="bouquet-stems" fill="none" stroke="url(#stem)" stroke-width="5" stroke-linecap="round">
+            <path d="M205 325 C203 265 112 216 114 137"/><path d="M207 326 C204 255 163 186 174 103"/>
+            <path d="M210 326 C211 245 215 160 219 76"/><path d="M213 326 C220 251 278 191 282 119"/>
+            <path d="M215 326 C234 271 315 239 327 178"/>
+          </g>
+          <g class="bouquet-leaves" fill="#78a694" stroke="#a8c9b0" stroke-width="1">
+            <path d="M183 277 C150 260 132 268 121 248 C150 246 172 254 183 277Z"/>
+            <path d="M193 253 C221 229 242 232 254 211 C226 213 205 228 193 253Z"/>
+            <path d="M204 286 C174 276 153 285 146 269 C172 263 194 271 204 286Z"/>
+            <path d="M218 268 C247 246 270 250 280 230 C252 232 229 245 218 268Z"/>
+            <path d="M228 301 C252 278 278 281 289 263 C262 265 241 279 228 301Z"/>
+          </g>
+          <g transform="translate(114 136) rotate(-13) scale(.86)"><g class="lily-sway"><use href="#lily"/></g></g>
+          <g transform="translate(174 103) rotate(-5) scale(.92)"><g class="lily-sway"><use href="#lily"/></g></g>
+          <g transform="translate(219 76) scale(1.02)"><g class="lily-sway"><use href="#lily"/></g></g>
+          <g transform="translate(282 119) rotate(9) scale(.9)"><g class="lily-sway"><use href="#lily"/></g></g>
+          <g transform="translate(327 178) rotate(18) scale(.78)"><g class="lily-sway"><use href="#lily"/></g></g>
+          <path d="M177 300 Q210 315 242 298 L229 350 Q210 360 191 350Z" fill="#627f91" opacity=".88"/>
+          <path d="M178 300 Q210 312 241 298 L238 309 Q209 323 180 311Z" fill="#bd9b86"/>
+          <path d="M201 314 C182 324 169 339 173 347 C182 353 199 338 207 321Z" fill="#b9949c" stroke="#d7bbc1" stroke-width="2"/>
+          <path d="M216 315 C237 322 252 335 248 344 C239 351 222 337 211 321Z" fill="#b9949c" stroke="#d7bbc1" stroke-width="2"/>
+          <path d="M201 326 Q190 354 181 366 M217 325 Q229 351 240 360" fill="none" stroke="#d7bbc1" stroke-width="2"/>
+        </svg>
+        <p class="bouquet-message">Tıpkı bu gökyüzündeki yıldızlar gibi, sen de her şeyi güzelleştiriyorsun.</p>
+        <button class="close-button" id="close-button" type="button">Gökyüzüne dön</button>
+      </div>
+    </section>
+
+    <div class="footer-note">Her yıldız, sana söylenmemiş güzel bir şey</div>
+  </main>
+  <script>
+    (function () {
+      const canvas = document.getElementById("starfield");
+      const context = canvas.getContext("2d");
+      const scene = document.getElementById("scene");
+      const revealButton = document.getElementById("reveal-button");
+      const closeButton = document.getElementById("close-button");
+      const bouquetView = document.getElementById("bouquet-view");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let stars = [];
+      let animationFrame;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      function resizeStars() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * ratio);
+        canvas.height = Math.floor(window.innerHeight * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = Math.max(260, Math.floor(window.innerWidth * window.innerHeight / 3300));
+        stars = Array.from({ length: count }, function () {
+          return {
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            radius: Math.random() * 1.45 + .3,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * .0009 + .00025,
+            driftX: (Math.random() - .5) * .006,
+            driftY: Math.random() * .0016 + .0005,
+            depth: Math.random() * .7 + .3,
+            alpha: Math.random() * .38 + .42,
+            tint: Math.random() > .83 ? "210, 218, 255" : "255, 247, 232"
+          };
+        });
+        drawStars(performance.now());
+      }
+
+      function drawStars(time) {
+        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        stars.forEach(function (star) {
+          const shimmer = reducedMotion ? 0 : Math.sin(time * star.speed + star.phase) * .17;
+          const alpha = Math.max(.25, Math.min(1, star.alpha + shimmer));
+          const x = ((star.x + (reducedMotion ? 0 : time * star.driftX) + pointerX * star.depth * 13) % window.innerWidth + window.innerWidth) % window.innerWidth;
+          const y = ((star.y + (reducedMotion ? 0 : time * star.driftY) + pointerY * star.depth * 10) % window.innerHeight + window.innerHeight) % window.innerHeight;
+          context.beginPath();
+          context.arc(x, y, star.radius, 0, Math.PI * 2);
+          context.fillStyle = "rgba(" + star.tint + "," + alpha + ")";
+          context.fill();
+          if (star.radius > 1.25) {
+            context.beginPath();
+            context.arc(x, y, star.radius * 3.2, 0, Math.PI * 2);
+            context.fillStyle = "rgba(" + star.tint + "," + (alpha * .08) + ")";
+            context.fill();
+          }
+        });
+        if (!reducedMotion) animationFrame = window.requestAnimationFrame(drawStars);
+      }
+
+      window.addEventListener("resize", resizeStars);
+      window.addEventListener("pointermove", function (event) {
+        pointerX = (event.clientX / window.innerWidth - .5) * 2;
+        pointerY = (event.clientY / window.innerHeight - .5) * 2;
+      }, { passive: true });
+      resizeStars();
+
+      function setBouquetVisible(visible) {
+        scene.classList.toggle("is-revealed", visible);
+        bouquetView.setAttribute("aria-hidden", String(!visible));
+        if (visible) closeButton.focus();
+        else revealButton.focus();
+      }
+      revealButton.addEventListener("click", function () { setBouquetVisible(true); });
+      closeButton.addEventListener("click", function () { setBouquetVisible(false); });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && scene.classList.contains("is-revealed")) setBouquetVisible(false);
+      });
+
+      document.querySelectorAll(".planet").forEach(function (planet) {
+        let pointerId = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        planet.addEventListener("pointerdown", function (event) {
+          if (event.button !== 0) return;
+          const rect = planet.getBoundingClientRect();
+          pointerId = event.pointerId;
+          offsetX = event.clientX - rect.left;
+          offsetY = event.clientY - rect.top;
+          planet.classList.add("dragging");
+          planet.setPointerCapture(pointerId);
+          event.preventDefault();
+        });
+        planet.addEventListener("pointermove", function (event) {
+          if (event.pointerId !== pointerId) return;
+          const maxX = window.innerWidth - planet.offsetWidth;
+          const maxY = window.innerHeight - planet.offsetHeight;
+          const left = Math.max(0, Math.min(maxX, event.clientX - offsetX));
+          const top = Math.max(0, Math.min(maxY, event.clientY - offsetY));
+          planet.style.left = (left / window.innerWidth * 100) + "%";
+          planet.style.top = (top / window.innerHeight * 100) + "%";
+          planet.style.right = "auto";
+        });
+        function stopDragging(event) {
+          if (event.pointerId !== pointerId) return;
+          pointerId = null;
+          planet.classList.remove("dragging");
+        }
+        planet.addEventListener("pointerup", stopDragging);
+        planet.addEventListener("pointercancel", stopDragging);
+        planet.addEventListener("lostpointercapture", function () {
+          pointerId = null;
+          planet.classList.remove("dragging");
+        });
+      });
+
+      window.addEventListener("pagehide", function () {
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      });
+    }());
+  </script>
+</body>
+</html>
